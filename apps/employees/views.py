@@ -175,12 +175,17 @@ def employee_delete(request, pk):
     is_admin = request.user.is_superuser or (current_profile and current_profile.role == 'ADMIN')
     is_hr = current_profile and current_profile.role == 'HR'
 
-    # Admin and HR accounts are strictly protected system accounts and can NEVER be deleted
-    if employee.role in ('ADMIN', 'HR') or employee.user.is_superuser or employee.user.is_staff:
+    # ONLY System Administrator accounts are strictly protected system accounts and can NEVER be deleted
+    is_protected_admin = (
+        employee.role == 'ADMIN'
+        or employee.user.is_superuser
+        or (employee.user.username and employee.user.username.upper() == 'NETCOM')
+    )
+    if is_protected_admin:
         messages.error(
             request,
-            f"Protected System Account: {employee.get_role_display()} accounts ({employee.display_name()}) "
-            "are protected and cannot be deleted under any circumstances."
+            f"Protected System Account: System Administrator account '{employee.display_name()}' "
+            "is strictly protected and cannot be deleted."
         )
         return redirect(request.META.get('HTTP_REFERER') or 'dashboard:index')
 

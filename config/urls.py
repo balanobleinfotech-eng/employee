@@ -11,6 +11,9 @@ from apps.users import views as user_views
 import os
 from django.shortcuts import render
 
+def health_check_view(request):
+    return HttpResponse("OK", content_type="text/plain; charset=utf-8", status=200)
+
 def robots_txt_view(request):
     lines = [
         "User-agent: *",
@@ -59,6 +62,10 @@ def safe_serve_media(request, path, document_root=None, show_indexes=False):
     return serve(request, path, document_root=root, show_indexes=show_indexes)
 
 urlpatterns = [
+    # Production Healthcheck for Railway, edge proxies and container orchestrators
+    path('health/', health_check_view, name='health_check'),
+    path('health', health_check_view, name='health_check_noslash'),
+
     # Search Engine Optimization & Crawling (SEO)
     path('robots.txt', robots_txt_view, name='robots_txt'),
     path('sitemap.xml', sitemap_xml_view, name='sitemap_xml'),

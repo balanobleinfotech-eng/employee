@@ -75,41 +75,76 @@
     <form method="POST" enctype="multipart/form-data" id="dailyWorkForm">
       {% csrf_token %}
 
-      <!-- 1. Work Mode Split: On-Site vs. Off-Site Selection -->
+      <!-- 1. Work Mode Classification -->
       <div class="form-group" style="margin-bottom: 18px;">
         <label class="form-label" style="font-weight: 700; color: #1e293b; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
           <span>1. Work Mode Classification <span style="color: #e11d48;">*</span></span>
-          <span style="font-size: 11.5px; color: #64748b; font-weight: normal;">Select your work location mode</span>
+          <span style="font-size: 11.5px; color: #64748b; font-weight: normal;">
+            {% if current_profile.is_offsite_employee %}
+              Registered Off-Site Employee
+            {% elif current_profile and current_profile.role != 'ADMIN' and current_profile.role != 'HR' and not request.user.is_superuser %}
+              Registered On-Site Employee
+            {% else %}
+              Select your work location mode
+            {% endif %}
+          </span>
         </label>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <!-- On-Site Selection Button -->
-          <button type="button" id="btnModeOnsite" onclick="selectWorkMode(false)" style="padding: 12px 14px; border-radius: 12px; font-weight: 700; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px solid #0284c7; background: #f0f9ff; color: #0369a1; cursor: pointer; transition: all 0.2s ease;">
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <span style="font-size: 16px;">🏢</span>
-              <span>On-Site Office</span>
-            </div>
-            <small style="font-size: 11px; opacity: 0.85; font-weight: 500;">Office Premises • Camera / File Upload</small>
-          </button>
 
-          <!-- Off-Site Selection Button -->
-          <button type="button" id="btnModeOffsite" onclick="selectWorkMode(true)" style="padding: 12px 14px; border-radius: 12px; font-weight: 700; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px solid #e2e8f0; background: #f8fafc; color: #64748b; cursor: pointer; transition: all 0.2s ease;">
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <span style="font-size: 16px;">📍</span>
-              <span>Off-Site Field</span>
+        {% if current_profile.is_offsite_employee %}
+          <!-- Off-Site Employee: Locked to Off-Site, On-Site option cannot be selected -->
+          <div style="display: grid; grid-template-columns: 1fr; gap: 10px;">
+            <div style="padding: 12px 14px; border-radius: 12px; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: space-between; border: 2px solid #7c3aed; background: #f3e8ff; color: #6b21a8;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 18px;">📍</span>
+                <span>Work Mode: <strong>Off-Site Field Worker</strong></span>
+              </div>
+              <span class="badge" style="background: #7c3aed; color: #fff; font-size: 11px;">Registered Mode</span>
             </div>
-            <small style="font-size: 11px; opacity: 0.85; font-weight: 500;">Client Site / Field • Camera-Only Proof</small>
-          </button>
-        </div>
+          </div>
+        {% elif current_profile and current_profile.role != 'ADMIN' and current_profile.role != 'HR' and not request.user.is_superuser %}
+          <!-- On-Site Employee: Locked to On-Site, Off-Site option cannot be selected -->
+          <div style="display: grid; grid-template-columns: 1fr; gap: 10px;">
+            <div style="padding: 12px 14px; border-radius: 12px; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: space-between; border: 2px solid #0284c7; background: #f0f9ff; color: #0369a1;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 18px;">🏢</span>
+                <span>Work Mode: <strong>On-Site Office Staff</strong></span>
+              </div>
+              <span class="badge" style="background: #0284c7; color: #fff; font-size: 11px;">Registered Mode</span>
+            </div>
+          </div>
+        {% else %}
+          <!-- Admin / HR / Superuser Mode Switcher -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <!-- On-Site Selection Button -->
+            <button type="button" id="btnModeOnsite" onclick="selectWorkMode(false)" style="padding: 12px 14px; border-radius: 12px; font-weight: 700; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px solid #0284c7; background: #f0f9ff; color: #0369a1; cursor: pointer; transition: all 0.2s ease;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 16px;">🏢</span>
+                <span>On-Site Office</span>
+              </div>
+              <small style="font-size: 11px; opacity: 0.85; font-weight: 500;">Office Premises • Camera / File Upload</small>
+            </button>
+
+            <!-- Off-Site Selection Button -->
+            <button type="button" id="btnModeOffsite" onclick="selectWorkMode(true)" style="padding: 12px 14px; border-radius: 12px; font-weight: 700; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px solid #e2e8f0; background: #f8fafc; color: #64748b; cursor: pointer; transition: all 0.2s ease;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 16px;">📍</span>
+                <span>Off-Site Field</span>
+              </div>
+              <small style="font-size: 11px; opacity: 0.85; font-weight: 500;">Client Site / Field • Camera-Only Proof</small>
+            </button>
+          </div>
+        {% endif %}
+
         <!-- Hidden input bound to Django Form is_offsite -->
         <div style="display: none;">
           {{ form.is_offsite }}
         </div>
       </div>
 
-      <!-- 2. Mandatory Location Field -->
-      <div class="form-group" style="margin-bottom: 18px;">
+      <!-- 2. Location / Work Site Details: ONLY for Off-Site, COMPLETELY REMOVED for On-Site -->
+      <div class="form-group" id="locationGroupWrapper" style="margin-bottom: 18px; {% if not current_profile.is_offsite_employee and current_profile.role != 'ADMIN' and current_profile.role != 'HR' and not request.user.is_superuser %}display: none;{% endif %}">
         <label class="form-label" style="font-weight: 700; color: #1e293b; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
-          <span>2. Location / Work Site Details <span style="color: #e11d48;">* (Mandatory)</span></span>
+          <span>2. Location / Work Site Details <span style="color: #e11d48;">* (Mandatory for Off-Site)</span></span>
           <button type="button" id="btnDetectGps" onclick="detectCurrentLocation()" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; font-size: 11.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 8px; transition: all 0.2s ease;">
             <span>📍 Detect GPS Location</span>
           </button>
@@ -119,7 +154,7 @@
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
           <small id="locationHelpText" style="font-size: 11.5px; color: #64748b;">
-            Default office location set. Update if working at a specific branch or client premises.
+            Specify field client site, branch, or field GPS coordinates.
           </small>
           <span id="gpsStatusBadge" style="display: none; font-size: 11px; font-weight: 700; color: #16a34a;">
             ✅ GPS Verified
@@ -449,24 +484,32 @@
   const cameraPhotoData = document.getElementById('cameraPhotoData');
   const cameraCanvas = document.getElementById('cameraCanvas');
   const cameraMobileInput = document.getElementById('cameraMobileInput');
-
-  const DEFAULT_ONSITE_LOCATION = "Netcom Head Office / On-Site Premises";
+  const locationGroupWrapper = document.getElementById('locationGroupWrapper');
+  const IS_OFFSITE_PROFILE = {% if current_profile.is_offsite_employee %}true{% else %}false{% endif %};
+  const CAN_TOGGLE_MODE = {% if current_profile.role == 'ADMIN' or current_profile.role == 'HR' or request.user.is_superuser %}true{% else %}false{% endif %};
 
   // 1. Work Mode Selector (On-Site vs Off-Site)
   function selectWorkMode(isOffsite) {
+    if (!CAN_TOGGLE_MODE) {
+      isOffsite = IS_OFFSITE_PROFILE;
+    }
+
     if (isOffsiteCheckbox) {
       isOffsiteCheckbox.checked = isOffsite;
     }
 
     if (isOffsite) {
       // Off-Site Mode styling
-      btnModeOffsite.style.borderColor = '#7c3aed';
-      btnModeOffsite.style.background = '#f3e8ff';
-      btnModeOffsite.style.color = '#6b21a8';
-
-      btnModeOnsite.style.borderColor = '#e2e8f0';
-      btnModeOnsite.style.background = '#f8fafc';
-      btnModeOnsite.style.color = '#64748b';
+      if (btnModeOffsite) {
+        btnModeOffsite.style.borderColor = '#7c3aed';
+        btnModeOffsite.style.background = '#f3e8ff';
+        btnModeOffsite.style.color = '#6b21a8';
+      }
+      if (btnModeOnsite) {
+        btnModeOnsite.style.borderColor = '#e2e8f0';
+        btnModeOnsite.style.background = '#f8fafc';
+        btnModeOnsite.style.color = '#64748b';
+      }
 
       if (activeModeBadge) {
         activeModeBadge.textContent = "📍 Off-Site Field";
@@ -474,13 +517,11 @@
         activeModeBadge.style.color = '#6b21a8';
       }
 
-      // Mandatory Location adjustments for Off-Site
+      // Location field: SHOW for Off-Site, with NO default word
+      if (locationGroupWrapper) locationGroupWrapper.style.display = 'block';
       if (locationInput) {
         locationInput.setAttribute('required', 'required');
-        locationInput.placeholder = "Client Site Name, Branch Address, or Field GPS (Mandatory)";
-        if (locationInput.value === DEFAULT_ONSITE_LOCATION) {
-          locationInput.value = '';
-        }
+        locationInput.placeholder = "Enter client site, branch, or field coordinates";
       }
       if (locationHelpText) {
         locationHelpText.textContent = "Off-site location is strictly mandatory. Enter client site or click Detect GPS.";
@@ -502,13 +543,16 @@
 
     } else {
       // On-Site Mode styling
-      btnModeOnsite.style.borderColor = '#0284c7';
-      btnModeOnsite.style.background = '#f0f9ff';
-      btnModeOnsite.style.color = '#0369a1';
-
-      btnModeOffsite.style.borderColor = '#e2e8f0';
-      btnModeOffsite.style.background = '#f8fafc';
-      btnModeOffsite.style.color = '#64748b';
+      if (btnModeOnsite) {
+        btnModeOnsite.style.borderColor = '#0284c7';
+        btnModeOnsite.style.background = '#f0f9ff';
+        btnModeOnsite.style.color = '#0369a1';
+      }
+      if (btnModeOffsite) {
+        btnModeOffsite.style.borderColor = '#e2e8f0';
+        btnModeOffsite.style.background = '#f8fafc';
+        btnModeOffsite.style.color = '#64748b';
+      }
 
       if (activeModeBadge) {
         activeModeBadge.textContent = "🏢 On-Site Office";
@@ -516,17 +560,11 @@
         activeModeBadge.style.color = '#0369a1';
       }
 
-      // Mandatory Location adjustments for On-Site
+      // Location field: COMPLETELY REMOVED for On-Site, NO default text
+      if (locationGroupWrapper) locationGroupWrapper.style.display = 'none';
       if (locationInput) {
-        locationInput.setAttribute('required', 'required');
-        locationInput.placeholder = "Office Branch / Desk / Premises (Mandatory)";
-        if (!locationInput.value || locationInput.value.trim() === '') {
-          locationInput.value = DEFAULT_ONSITE_LOCATION;
-        }
-      }
-      if (locationHelpText) {
-        locationHelpText.textContent = "Office location is prefilled. Specify branch, floor, or desk if applicable.";
-        locationHelpText.style.color = '#64748b';
+        locationInput.removeAttribute('required');
+        locationInput.value = '';
       }
 
       // Photo: Camera OR File Upload Allowed

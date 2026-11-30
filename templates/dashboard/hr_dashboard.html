@@ -986,12 +986,12 @@
               <button type="button" onclick="openHrLeaveModal('{{ emp.id }}')" class="btn btn-outline btn-sm" title="Grant Leave or 2h Permission">
                 📅 Leave
               </button>
-              {% if emp.role != 'ADMIN' and emp.role != 'HR' and not emp.user.is_superuser and not emp.user.is_staff and emp.user != request.user %}
+              {% if emp.role == 'ADMIN' or emp.user.is_superuser or emp.user.username|upper == 'NETCOM' %}
+              <span class="badge" style="background: #f1f5f9; color: #64748b; font-size: 10.5px; padding: 4px 8px; border: 1px solid #e2e8f0;" title="Protected System Administrator (Cannot be deleted)">🔒 Protected</span>
+              {% elif emp.user != request.user %}
               <a href="{% url 'employees:delete' emp.id %}" class="btn btn-danger btn-sm" title="Delete Employee" onclick="return confirm('Permanently delete {{ emp.display_name }}?');">
                 🗑️ Delete
               </a>
-              {% elif emp.role == 'ADMIN' or emp.role == 'HR' %}
-              <span class="badge" style="background: #f1f5f9; color: #64748b; font-size: 10.5px; padding: 4px 8px; border: 1px solid #e2e8f0;" title="Protected System Account (Cannot be deleted)">🔒 Protected</span>
               {% endif %}
             </div>
           </td>

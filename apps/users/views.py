@@ -6,6 +6,11 @@ from django.contrib import messages
 
 def root_redirect_view(request):
     """Direct root URL access."""
+    # Instantly respond 200 OK to edge health probes/uptime monitors
+    user_agent = request.headers.get('user-agent', '').lower()
+    if any(k in user_agent for k in ('railway', 'healthcheck', 'kube-probe', 'uptime', 'pingdom', 'curl')):
+        from django.http import HttpResponse
+        return HttpResponse("OK", content_type="text/plain; charset=utf-8", status=200)
     if request.user.is_authenticated:
         return redirect('dashboard:index')
     return redirect('login')
@@ -16,8 +21,8 @@ def custom_login_view(request):
         return redirect('dashboard:index')
 
     if request.method == 'POST':
-        username = request.POST.get('username', '').strip()
-        password = request.POST.get('password', '').strip()
+        username = request.POST.get('username', '').replace('\xa0', ' ').strip()
+        password = request.POST.get('password', '').replace('\xa0', ' ').strip()
 
         user = authenticate(request, username=username, password=password)
         if user is not None:

@@ -19,6 +19,5 @@ RUN sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh
 # Pre-collect static files during build
 RUN python manage.py collectstatic --no-input
 
-EXPOSE 8000
-
+# Set container entrypoint
 CMD ["/bin/sh", "/app/entrypoint.sh"]
