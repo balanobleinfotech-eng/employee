@@ -17,19 +17,19 @@
       {% endif %}
     </div>
 
-    <!-- Dynamic Text Content Group on Top of Banner -->
-    <div class="hero-title-group" style="display: flex; flex-direction: column; gap: 4px;">
-      <div style="font-size: 15px; font-weight: 500; color: #334155;">Welcome back,</div>
-      <h2 style="font-size: 26px; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.2;">
+    <!-- Dynamic Text Content Group on Top of Banner (High-Contrast Frosted Pill Card) -->
+    <div class="hero-title-group" style="display: flex; flex-direction: column; gap: 4px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); padding: 14px 20px; border-radius: 18px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14); border: 1px solid rgba(255, 255, 255, 0.9);">
+      <div style="font-size: 14px; font-weight: 600; color: #475569;">Welcome back,</div>
+      <h2 style="font-size: 25px; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.2;">
         {{ emp.user.first_name|default:emp.display_name }}!
       </h2>
-      <div class="hero-meta-row" style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: #475569; margin-top: 2px;">
-        <span>Staff ID : <b>{{ emp.employee_code }}</b></span>
+      <div class="hero-meta-row" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; color: #334155; margin-top: 2px;">
+        <span>Staff ID : <b style="color: #0f172a;">{{ emp.employee_code }}</b></span>
         <span>&bull;</span>
-        <span>Role : <b>{{ emp.designation.title|default:emp.get_role_display }}</b></span>
+        <span>Role : <b style="color: #1d4ed8;">{{ emp.designation.title|default:emp.get_role_display }}</b></span>
       </div>
       <div style="margin-top: 6px;">
-        <span class="hero-glow-pill" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #2563eb; background: rgba(255, 255, 255, 0.88); padding: 5px 12px; border-radius: 20px; box-shadow: 0 2px 8px rgba(37,99,235,0.08); backdrop-filter: blur(4px);">
+        <span class="hero-glow-pill" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; padding: 5px 12px; border-radius: 20px; box-shadow: 0 2px 6px rgba(37,99,235,0.08);">
           ✨ Great to see you again! Keep up the good work!
         </span>
       </div>

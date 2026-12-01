@@ -65,6 +65,7 @@ class OneDevicePerUserMiddleware:
                             if active_session.session_key != current_session_key:
                                 # Another device/browser logged in with the same user ID
                                 logout(request)
+                                request.session.flush()
                                 messages.warning(request, "Your account has been logged in on another device.")
 
                                 if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.path.startswith('/api/'):

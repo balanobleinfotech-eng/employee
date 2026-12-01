@@ -241,7 +241,7 @@
         <button type="button" class="modal-close" onclick="closeGlobalAnnouncementModal()" title="Close">&times;</button>
       </div>
       <div class="announcement-popup-body">
-        <img src="{{ active_popup.image.url }}" alt="{{ active_popup.title }}" class="announcement-popup-img" style="{% if active_popup.popup_width %}max-width: 100%; width: {{ active_popup.popup_width }};{% endif %}{% if active_popup.popup_height and active_popup.popup_height != 'auto' %}max-height: {{ active_popup.popup_height }}; height: {{ active_popup.popup_height }}; object-fit: contain;{% endif %}">
+        <img src="{{ active_popup.image.url }}" alt="{{ active_popup.title }}" class="announcement-popup-img" style="{% if active_popup.popup_width %}max-width: 100%; width: {{ active_popup.popup_width }};{% endif %}{% if active_popup.popup_height and active_popup.popup_height != 'auto' %}max-height: {{ active_popup.popup_height }};{% endif %} height: auto; object-fit: contain;">
         {% if active_popup.description %}
         <p style="margin-top: 14px; font-size: 13.5px; color: var(--gray-700); line-height: 1.5; text-align: left;">
           {{ active_popup.description }}

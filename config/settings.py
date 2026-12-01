@@ -254,10 +254,12 @@ else:
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Authentication URLs (Preserving exact login URL path)
+# Authentication URLs & Strict Session Security
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard:index'
 LOGOUT_REDIRECT_URL = 'login'
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_COOKIE_AGE = 28800
 
 # Logging configuration
 LOGS_DIR = BASE_DIR / 'logs'
