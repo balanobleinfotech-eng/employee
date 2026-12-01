@@ -150,6 +150,7 @@ if database_url:
                 parsed_db.setdefault('OPTIONS', {})
                 parsed_db['OPTIONS'].setdefault('charset', 'utf8mb4')
                 parsed_db['OPTIONS'].setdefault('init_command', "SET sql_mode='STRICT_TRANS_TABLES'")
+                parsed_db['OPTIONS'].setdefault('connect_timeout', 5)
             DATABASES = {'default': parsed_db}
         else:
             DATABASES = {
