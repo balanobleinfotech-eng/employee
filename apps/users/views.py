@@ -3,6 +3,7 @@ from django.contrib.auth import authenticate, login, logout, update_session_auth
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.utils.http import url_has_allowed_host_and_scheme
 
 def root_redirect_view(request):
     """Direct root URL access."""
@@ -40,8 +41,8 @@ def custom_login_view(request):
                 except Exception:
                     pass
                 messages.success(request, f"Welcome back, {user.get_full_name() or user.username}!")
-                next_url = request.GET.get('next')
-                if next_url:
+                next_url = (request.POST.get('next') or request.GET.get('next') or '').strip()
+                if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
                     return redirect(next_url)
                 return redirect('dashboard:index')
             else:
@@ -49,7 +50,8 @@ def custom_login_view(request):
         else:
             messages.error(request, "Invalid username or password. Please verify your credentials.")
 
-    return render(request, 'users/login.html')
+    next_url = (request.POST.get('next') or request.GET.get('next') or '').strip()
+    return render(request, 'users/login.html', {'next_url': next_url})
 
 def custom_logout_view(request):
     """Secure logout view clearing session and redirecting back to login."""

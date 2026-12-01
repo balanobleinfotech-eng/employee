@@ -84,4 +84,8 @@ class OneDevicePerUserMiddleware:
                         pass
 
         response = self.get_response(request)
+        if not request.path.startswith(('/static/', '/media/')):
+            response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+            response['Pragma'] = 'no-cache'
+            response['Expires'] = '0'
         return response
